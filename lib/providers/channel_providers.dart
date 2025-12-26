@@ -1,5 +1,6 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/legacy.dart';
+
 import '../models/channel.dart';
 import '../models/stream.dart';
 import '../services/iptv_api.dart';
@@ -36,3 +37,4 @@ final streamsProvider = FutureProvider.family<List<StreamItem>, String>((ref, ch
 
 // Selected stream index (for failover/quality)
 final activeStreamIndexProvider = StateProvider<int>((_) => 0);
+final activeStreamProvider = StateProvider<StreamItem?>((ref) => null);

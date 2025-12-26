@@ -1,16 +1,38 @@
+import 'dart:developer' show log;
+
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
 import '../models/channel.dart';
 import '../providers/channel_providers.dart';
 import '../widgets/channel_tile.dart';
-import 'player_screen.dart';
+import '../widgets/generic/data_view_widget.dart';
+import '../widgets/generic/error_retry_widget.dart';
+import '../widgets/generic/loader_widget.dart';
+
+Future<Map<String, List<Channel>>> groupChannelsAsync(List<Channel> channels) {
+  return compute(_groupChannels, channels);
+}
+
+Map<String, List<Channel>> _groupChannels(List<Channel> channels) {
+  final Map<String, List<Channel>> grouped = {};
+
+  for (final c in channels) {
+    final cats = c.categories.isEmpty ? ['Other'] : c.categories;
+    for (final cat in cats) {
+      grouped.putIfAbsent(cat, () => []).add(c);
+    }
+  }
+
+  return grouped;
+}
 
 class HomeScreen extends HookConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final channelsAsync = ref.watch(channelsProvider);
     final channels = ref.watch(filteredChannelsProvider);
 
     return Scaffold(
@@ -31,40 +53,40 @@ class HomeScreen extends HookConsumerWidget {
         ),
         actions: [CountryFilterButton(), LanguageFilterButton()],
       ),
-      body: channelsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(e.toString())),
-        data: (_) {
-          final grouped = <String, List<Channel>>{};
-          for (final c in channels) {
-            final cats = c.categories.isEmpty ? ['Other'] : c.categories;
-            for (final cat in cats) {
-              grouped.putIfAbsent(cat, () => []).add(c);
-            }
-          }
+      body: DataViewWidget(
+        provider: channelsProvider,
+        dataBuilder: (data) {
+          return FutureBuilder<Map<String, List<Channel>>>(
+            future: groupChannelsAsync(channels),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const LoaderWidget();
+              } else if (snapshot.hasError) {
+                return ErrorRetryWidget(
+                  error: snapshot.error ?? 'Error while computing channels!',
+                  onRetry: () {},
+                );
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(child: Text('No channels found.'));
+              } else {
+                final grouped = snapshot.data!;
+                final entries = grouped.entries.toList();
+                log("Grouped channels: ${grouped.length}");
 
-          return ListView(
-            children: grouped.entries.map((e) {
-              return ExpansionTile(
-                title: Text(e.key.toUpperCase()),
-                children: e.value.map((ch) {
-                  return ChannelTile(
-                    channel: ch,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => PlayerScreen(
-                            channelId: ch.id,
-                            channelName: ch.name,
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                }).toList(),
-              );
-            }).toList(),
+                return ListView.builder(
+                  itemCount: entries.length,
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    return ExpansionTile(
+                      title: Text(entry.key.toUpperCase()),
+                      children: entry.value.map((ch) {
+                        return ChannelTile(channel: ch, onTap: () {});
+                      }).toList(),
+                    );
+                  },
+                );
+              }
+            },
           );
         },
       ),
