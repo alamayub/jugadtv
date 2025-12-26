@@ -4,8 +4,10 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../config/constants.dart';
 import '../config/extensions.dart';
 import '../models/category_model.dart';
+import '../models/channel_model.dart';
 import '../models/country_model.dart';
 import '../models/language_model.dart';
+import '../models/stream_model.dart';
 
 @immutable
 class IPTVService {
@@ -14,14 +16,6 @@ class IPTVService {
 
   // fetch categories
   Future<List<CategoryModel>> getCategories() async {
-    // try {
-    //   final res = await http.get(Uri.parse(channelsUrl));
-    //   final List data = jsonDecode(res.body);
-    //   return data.map((e) => CategoryModel.fromMap(e)).toList();
-    // } catch (e) {
-    //   throw Exception('Failed to load channels: $e');
-    // }
-
     return ref.apiGet(ApiContants.categories).then((data) {
       final List lists = data as List;
       return lists
@@ -46,6 +40,26 @@ class IPTVService {
       final List lists = data as List;
       return lists
           .map((e) => CountryModel.fromMap(e as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  // fetch channels
+  Future<List<ChannelModel>> getChannels() async {
+    return ref.apiGet(ApiContants.channels).then((data) {
+      final List lists = data as List;
+      return lists
+          .map((e) => ChannelModel.fromMap(e as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  // fetch streams
+  Future<List<StreamModel>> getStreams() async {
+    return ref.apiGet(ApiContants.streams).then((data) {
+      final List lists = data as List;
+      return lists
+          .map((e) => StreamModel.fromMap(e as Map<String, dynamic>))
           .toList();
     });
   }

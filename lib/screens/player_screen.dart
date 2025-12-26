@@ -158,3 +158,39 @@
 //     );
 //   }
 // }
+
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+import '../providers/player_provider.dart';
+import '../widgets/generic/data_view_widget.dart';
+import '../widgets/player_widget.dart';
+
+class StreamPlayer extends HookConsumerWidget {
+  const StreamPlayer({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selectedChannel = ref.watch(selectedChannelProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(selectedChannel?.name ?? 'Live Stream')),
+      body: DataViewWidget(
+        provider: streamListByChannelIdProvider,
+        dataBuilder: (streams) {
+          if (streams.isEmpty) {
+            return const Center(child: Text('No streams available'));
+          }
+
+          // Reset index when channel changes
+          ref.listenManual(streamListByChannelIdProvider, (_, next) {
+            if (next.hasValue && next.value!.isNotEmpty) {
+              ref.read(selectedStreamIndexProvider.notifier).state = 0;
+            }
+          });
+
+          return PlayerWidget(streams: streams);
+        },
+      ),
+    );
+  }
+}

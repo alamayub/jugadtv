@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -15,7 +13,6 @@ class LanguageFilterButton extends ConsumerWidget {
     return DataViewWidget(
       provider: languagesListprovider,
       dataBuilder: (data) {
-        log(' languages count: ${data.length}');
         return PopupMenuButton<LanguageModel>(
           icon: const Icon(Icons.language),
           onSelected: (v) =>

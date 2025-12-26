@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -15,7 +13,6 @@ class CountryFilterButton extends ConsumerWidget {
     return DataViewWidget(
       provider: countriesListprovider,
       dataBuilder: (countries) {
-        log('countries count: ${countries.length}');
         return PopupMenuButton<CountryModel>(
           icon: const Icon(Icons.public),
           onSelected: (v) =>

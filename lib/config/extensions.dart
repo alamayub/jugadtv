@@ -63,6 +63,48 @@ extension ScreenTypeExtension on BuildContext {
 
   /// Shorthand for Theme.of(context).colorScheme
   ColorScheme get color => theme.colorScheme;
+
+  // show snackbbar
+  void showSnackbar(
+    String message, {
+    Duration duration = const Duration(seconds: 5),
+  }) {
+    final snackBar = SnackBar(
+      // elevation: 2,
+      duration: duration,
+      clipBehavior: Clip.none,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadiusGeometry.circular(30),
+      ),
+      content: Text(
+        message,
+        style: TextStyle(
+          fontSize: 12.0,
+          fontWeight: FontWeight.w400,
+          color: Colors.white,
+        ),
+      ),
+    );
+    ScaffoldMessenger.of(this).showSnackBar(snackBar);
+  }
+
+  /// Show a bottom sheet with the given child widget
+  void showAppBottomSheet(Widget child, {bool isScrollControlled = true}) {
+    showModalBottomSheet(
+      context: this,
+      isScrollControlled: isScrollControlled,
+      constraints: BoxConstraints(maxHeight: 1000),
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          top: 24,
+          left: 16,
+          right: 16,
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: SafeArea(child: child),
+      ),
+    );
+  }
 }
 
 extension ResponseExtension on Response {
