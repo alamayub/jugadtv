@@ -25,6 +25,7 @@ extension RefExtension on Ref {
 
 // screen size
 extension ScreenTypeExtension on BuildContext {
+  bool get isSmall => MediaQuery.of(this).size.width < 300;
   bool get isMobile => MediaQuery.of(this).size.width < 600;
   bool get isTablet =>
       MediaQuery.of(this).size.width >= 600 &&

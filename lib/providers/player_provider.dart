@@ -1,36 +1,72 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hooks_riverpod/legacy.dart';
 import 'package:media_kit/media_kit.dart';
 
-import '../models/channel_model.dart';
 import '../models/stream_model.dart';
-import '../services/iptv_service.dart';
 
-final selectedChannelProvider = StateProvider<ChannelModel?>((_) => null);
+class PlayerState {
+  final StreamModel? stream;
+  final bool playing;
+  final bool buffering;
 
-final selectedStreamIndexProvider = StateProvider<int>((_) => 0);
-
-final streamListByChannelIdProvider = FutureProvider<List<StreamModel>>((
-  ref,
-) async {
-  final channel = ref.watch(selectedChannelProvider);
-  if (channel == null) return [];
-
-  final iptvService = ref.watch(iptvServiceProvider);
-  final streams = await iptvService.getStreams();
-
-  return streams.where((s) => s.channel == channel.id).toList();
-});
-
-final playerProvider = Provider<Player>((ref) {
-  final player = Player();
-
-  // Keep player alive to avoid rebuffering on navigation
-  ref.keepAlive();
-
-  ref.onDispose(() {
-    player.dispose();
+  const PlayerState({
+    this.stream,
+    this.playing = false,
+    this.buffering = false,
   });
 
+  PlayerState copyWith({
+    StreamModel? stream,
+    bool? playing,
+    bool? buffering,
+  }) {
+    return PlayerState(
+      stream: stream ?? this.stream,
+      playing: playing ?? this.playing,
+      buffering: buffering ?? this.buffering,
+    );
+  }
+}
+
+final playerControllerProvider =
+    NotifierProvider<PlayerController, PlayerState>(
+  PlayerController.new,
+);
+
+class PlayerController extends Notifier<PlayerState> {
+  late final Player _player;
+
+  @override
+  PlayerState build() {
+    _player = ref.read(playerEngineProvider);
+
+    _player.stream.playing.listen(
+      (v) => state = state.copyWith(playing: v),
+    );
+
+    _player.stream.buffering.listen(
+      (v) => state = state.copyWith(buffering: v),
+    );
+
+    return const PlayerState();
+  }
+
+  void play(StreamModel stream, { bool isFullscreen = false }) {
+    if (state.stream?.url == stream.url) return;
+
+    _player.open(Media(stream.url));
+    state = state.copyWith(stream: stream);
+  }
+
+  void toggle() {
+    state.playing ? _player.pause() : _player.play();
+  }
+
+  Player get player => _player;
+}
+
+final playerEngineProvider = Provider<Player>((ref) {
+  final player = Player();
+
+  ref.onDispose(player.dispose);
   return player;
 });

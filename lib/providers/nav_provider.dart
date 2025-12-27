@@ -2,17 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/legacy.dart';
 
-import '../widgets/categories_list_widget.dart';
-import '../widgets/channels_widget.dart';
-import '../widgets/streams_list_widget.dart';
+import '../widgets/lists/channels_list_widget.dart';
+import '../widgets/lists/streams_list_widget.dart';
 
 final currentSelectedIndexProvider = StateProvider<int>((_) => 0);
 final navBodyProvider = Provider<List<Widget>>(
-  (_) => const [
-    CategoriesListWidget(),
-    ChannelsWidget(key: ValueKey(false)),
-    StreamsListWidget(),
-  ],
+  (_) => const [ChannelsListWidget(), StreamsListWidget()],
 );
 
 final maps = {

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'stream_model.dart';
+
 @immutable
 class ChannelModel {
   final String id;
@@ -7,6 +9,8 @@ class ChannelModel {
   final String country;
   final List<String> categories;
   final bool isNsfw;
+  final List<StreamModel> streams;
+  final String? logo;
 
   const ChannelModel({
     required this.id,
@@ -14,6 +18,8 @@ class ChannelModel {
     required this.country,
     required this.categories,
     required this.isNsfw,
+    this.streams = const [],
+    this.logo,
   });
 
   ChannelModel copyWith({
@@ -22,6 +28,8 @@ class ChannelModel {
     String? country,
     List<String>? categories,
     bool? isNsfw,
+    List<StreamModel>? streams,
+    String? logo,
   }) {
     return ChannelModel(
       id: id ?? this.id,
@@ -29,6 +37,8 @@ class ChannelModel {
       country: country ?? this.country,
       categories: categories ?? this.categories,
       isNsfw: isNsfw ?? this.isNsfw,
+      streams: streams ?? this.streams,
+      logo: logo ?? this.logo,
     );
   }
 
@@ -46,7 +56,7 @@ class ChannelModel {
 
   @override
   String toString() =>
-      'ChannelModel(id: $id, name: $name, country: $country, categories: $categories, isNsfw: $isNsfw)';
+      'ChannelModel(id: $id, name: $name, country: $country, categories: $categories, isNsfw: $isNsfw, streams: $streams, logo: $logo)';
 
   @override
   bool operator ==(covariant ChannelModel other) {
@@ -56,7 +66,9 @@ class ChannelModel {
         other.name == name &&
         other.country == country &&
         listEquals(other.categories, categories) &&
-        other.isNsfw == isNsfw;
+        other.isNsfw == isNsfw &&
+        listEquals(other.streams, streams) &&
+        other.logo == logo;
   }
 
   @override
@@ -65,5 +77,7 @@ class ChannelModel {
       name.hashCode ^
       country.hashCode ^
       categories.hashCode ^
-      isNsfw.hashCode;
+      isNsfw.hashCode ^
+      streams.hashCode ^
+      logo.hashCode;
 }
